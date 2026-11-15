@@ -281,7 +281,7 @@ FFMPEG="D:/Conley/ClaudeCodeWorkspace/C_工具/0_不常用工具/视频压缩/�
 
 ## 加视频作品 SOP（全流程）
 
-> 📁 作品源文件镜像：`W_项目/260810_求职/作品展示镜像/`（按分类建子文件夹，对应网站 02 作品展示各栏目）
+> 📁 作品源文件镜像：`C_工具/求职/作品展示镜像/`（按分类建子文件夹，对应网站 02 作品展示各栏目）
 
 ### 第一步：PR 导出（照抄）
 
@@ -381,7 +381,7 @@ B站「仅自己可见」无法生成分享链接，不能嵌入网站。结论�
 **技能维度参考**（腾讯/网易 TA 招聘高频要求，改技能时对照）：
 渲染 Shader、图形学基础、渲染管线、光照模型、PBR、后处理、性能优化、引擎 Unity/UE、DCC（Maya/Blender/Substance）、Python/C# 工具、跨岗协作、技术文档
 
-**「先写后补」策略**：招聘要求里暂时没掌握但以后要会的，可以写「了解/熟悉」（泛），具体补课方向记在 `W_项目/260810_求职/CLAUDE.md` 的「技能补缺清单」——别写「精通」级别的、面试一问就露的（如 RenderDoc、Houdini、图形 API、GPU 架构）。
+**「先写后补」策略**：招聘要求里暂时没掌握但以后要会的，可以写「了解/熟悉」（泛），具体补课方向记在 `C_工具/求职/CLAUDE.md` 的「技能补缺清单」——别写「精通」级别的、面试一问就露的（如 RenderDoc、Houdini、图形 API、GPU 架构）。
 
 ### 游戏经历板块写法 ⚠️
 
@@ -521,7 +521,7 @@ COSCMD="D:/C_Software/Python/App/Python/Scripts/coscmd.exe"
 | 5 | 阿聪说「推」或攒够一批 | `git push` → 1-2 分钟后公网生效 |
 
 ```bash
-cd "D:/Conley/ClaudeCodeWorkspace/W_项目/260810_求职/1、网站搭建/portfolio-site"
+cd "D:/Conley/ClaudeCodeWorkspace/C_工具/求职/1、网站搭建/portfolio-site"
 git add -A && git commit -m "描述改了什么"   # 每改必 commit（本地）
 git push                                    # ⚠️ 等阿聪说推，或攒够一批再推
 ```

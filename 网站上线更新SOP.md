@@ -10,7 +10,7 @@
 ## 一、Git 推送确认（最先做）
 
 ```bash
-cd "D:/Conley/ClaudeCodeWorkspace/W_项目/260810_求职/1、网站搭建/portfolio-site"
+cd "D:/Conley/ClaudeCodeWorkspace/C_工具/求职/1、网站搭建/portfolio-site"
 git status -s          # 必须干净（无未提交/未推送）
 git log --oneline -3   # 最近提交存在
 git push origin master # 推送到 GitHub
