@@ -47,30 +47,25 @@ tbody tr:nth-child(even){background:#faf9f6}
 <ul><li>新建工程，默认关掉体积云（纯蓝天空）</li><li>建关卡，导入宝石模型和主纹理，摆相机、建序列播放器</li><li>建母材质 <code>M_Gemstone</code> 和实例 <code>MI_Gemstone_Template</code> / <code>MI_Gemstone_EmeraldEgg</code></li><li>搭展示场景：四主体一排、纯灰地板、压低相机，导入官方小白人素材；宝石材质小白人先套 <code>MI_Gemstone_EmeraldEgg</code></li><li>后面每一步都在这个机位看效果</li></ul>
 <p><img src="image/【UE】材质——宝石材质/1797485122736.png" alt="1797485122736"></p>
 <h3>07 基础色</h3>
-<p><code>Gem_BaseColorTex（贴图） / Gem_BaseColor（纯色） → StaticSwitch Gem_UseBaseColorTex → BaseColor</code></p>
 <p><code>MF_GemBaseColor</code>：给宝石上个基础色。</p>
+<p>&gt; 注释：拿一张基础色贴图当底色；留了个开关，不开贴图就走纯色。</p>
 <p><img src="image/【UE】材质——宝石材质/basecolor.png" alt="基础色贴图"></p>
 <p><img src="image/【UE】材质——宝石材质/1797485294676.png" alt="1797485294676"></p>
 <h3>08 法线</h3>
-<p><code>TexCoord × Normal UV Tiling → Gem_NormalTex → Normal</code></p>
 <p><code>MF_GemNormal</code>：法线贴图加 UV 平铺，给表面加细碎起伏；它同时让后面的菲涅尔边缘变得不规则。</p>
+<p>&gt; 注释：UV 乘上平铺次数再采样法线贴图，输出凹凸；平铺越大，凹凸越密。</p>
 <p><img src="image/【UE】材质——宝石材质/normal.png" alt="法线贴图"></p>
 <p><img src="image/【UE】材质——宝石材质/1797485535189.png" alt="1797485535189"></p>
 <h3>09–10 自发光：闪光</h3>
-<p><code>MF_GemEmissiveBase：ReflectionVector → Mask(R,G) → 采样 Gem_EmissiveTex → × Gem_EmissiveIntensity → EmissiveBase</code></p>
-<p><code>MF_GemEmissiveColor：Gem_EmissiveColor → EmissiveColor</code></p>
 <p><code>MF_GemEmissiveBase</code> 拿反射向量采样闪光图再乘强度，反射方向一变采到的亮点就跳，模拟宝石切面上的闪光；<code>MF_GemEmissiveColor</code> 给这层闪光着色。</p>
+<p>&gt; 注释：反射方向取 R、G 当 UV 去采样闪光图，乘上强度，输出「亮多少」；颜色另设一个颜色参数，在母材质里和亮度相乘。</p>
 <p><img src="image/【UE】材质——宝石材质/specular.png" alt="闪光图"></p>
 <h3>11–13 边缘光</h3>
-<p><code>MF_GemRimBase：Gem_RimNormalTex → Transform(切线→世界) → Dot(CameraVector) → OneMinus → SmoothStep(Gem_RimMin, Gem_RimMax) → RimBase</code></p>
-<p><code>MF_GemRimColor：Gem_RimColor × Gem_RimIntensity → RimColor</code></p>
-<p><code>MF_GemRimFlow：Gem_RimFlowSpeed(R,G) → Append(Vector2) → Panner → 采样 Gem_RimFlowTex → SmoothStep(0.4, 0.5) → FlowMask</code></p>
-<p>母材质里组合：<code>(EmissiveBase × EmissiveColor) + (RimBase × FlowMask) × RimColor → Emissive Color</code></p>
 <p>菲涅尔项在视线与表面夹角越大（越靠边缘）时越强，用它可以画出宝石边缘的亮边。<code>MF_GemRimBase</code> 把贴图法线喂给菲涅尔，法线带噪声，亮边就断断续续、不规则，更像切面的硬边高光；<code>MF_GemRimColor</code> 着色；<code>MF_GemRimFlow</code> 用 Panner 加噪声生成遮罩，让亮边沿表面流动。</p>
+<p>&gt; 注释：边缘光基础把法线贴图的法线从切线空间转到世界空间，和视线方向点乘，再用 1 减它得到边缘遮罩，套 SmoothStep(0.7→1.0) 卡出硬边；颜色是颜色乘强度（50）；流动是速度的 R、G 拼成二维推动 Panner，采样噪声图后用 SmoothStep(0.4→0.5) 拉成流动遮罩。母材质把两路发光加起来：(自发光基础 × 自发光颜色) + (边缘光基础 × 流动遮罩) × 边缘光颜色。</p>
 <h3>14–15 色散</h3>
-<p><code>MF_GemDispersion：(BaseColor + Gem_DispersionTex × Gem_DispersionIntensity) → Saturate → BaseColor</code></p>
-<p><code>MF_GemDispersionFlow：Gem_DispersionFlowSpeed(R,G) → Append(Vector2) → Panner → UV</code></p>
 <p>真实宝石里白光进入高折射率介质会按波长分开，出现彩色光斑。<code>MF_GemDispersion</code> 用一张色散图乘强度叠到基础色上，Saturate 后接到 Base Color，模拟折射后的彩色分散；<code>MF_GemDispersionFlow</code> 给色散图一个单独速度的 UV 平移，让彩色跟着表面流动变化。</p>
+<p>&gt; 注释：色散是「基础色 + 色散图 × 强度(0.3)」再 Saturate 压回 0–1；色散的 UV 由色散流动提供——速度的 R、G 拼成二维推动 Panner，输出一份会动的 UV。</p>
 <h3>16–22 粒子：建系统和挂到宝石上</h3>
 <p>装 <code>NiagaraMCPBridge</code> 插件，让脚本能操作 Niagara。以 <code>HangingParticulates</code> 为模板建 <code>NS_Gemstone_Sparkle</code>；照默认精灵材质逻辑建 <code>M_JewelSparkleSprite</code>（Additive、无光照、双面），把不透明度里的圆形遮罩换成四角星贴图 <code>T_Gemstone_Sparkle</code>，颜色走粒子颜色；把材质挂到发射器的 Sprite 渲染器，调尺寸、寿命、发射率和缩放曲线，让粒子看得见、会闪；最后在宝石位置生成 Niagara Actor 并 attach 到宝石上。</p>
 <h3>23–25 粒子贴模型表面并跟随运动</h3>
