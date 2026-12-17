@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【UE】材质——宝石材质</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;padding:40px 20px 64px;background:#f6f5f2;color:#23211d;
+ font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ line-height:1.85;font-size:16px}
+main{max-width:880px;margin:0 auto;background:#fff;border:1px solid #e6e2da;border-radius:12px;
+ padding:44px 52px;box-shadow:0 4px 24px rgba(0,0,0,.05)}
+h1{font-size:30px;margin:0 0 24px;padding-bottom:16px;border-bottom:3px solid #c9a227;letter-spacing:.5px}
+h2{font-size:22px;margin:38px 0 14px;padding-left:12px;border-left:4px solid #c9a227}
+h3{font-size:18px;margin:26px 0 10px;color:#3b372f}
+p{margin:10px 0}
+a{color:#9a7410}
+code{font-family:Consolas,"Courier New",monospace;font-size:14px;background:#f1efe9;padding:2px 5px;border-radius:4px}
+pre{background:#1e1d1a;color:#eae6dd;padding:14px 16px;border-radius:8px;overflow-x:auto}
+pre code{background:none;padding:0;color:inherit;font-size:13.5px;line-height:1.6}
+ul,ol{padding-left:24px;margin:10px 0}
+li{margin:5px 0}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px;display:block;overflow-x:auto}
+th,td{border:1px solid #e0dcd2;padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f4f1e9;font-weight:600;white-space:nowrap}
+tbody tr:nth-child(even){background:#faf9f6}
+@media (max-width:640px){
+ body{padding:16px 10px 40px;font-size:15px}
+ main{padding:24px 18px;border-radius:8px}
+ h1{font-size:24px}
+ h2{font-size:19px}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>【UE】材质——宝石材质</h1>
+<p>用 UE 的材质函数和 Niagara 做一套宝石材质：透明切割宝石的折射色散、边缘光、内部闪光，加上贴模型表面的四角星粒子。整套流程按环节拆开，换一颗宝石只换参数和模型。</p>
+<h2>效果</h2>
+<ul><li>宝石本体：色散、自发光闪光、菲涅尔边缘光、边缘光流动</li><li>粒子：四角星芒贴在模型表面，跟随动画运动，颜色和大小可调</li><li>静态网格（宝石蛋）和骨骼网格（小白人）各出一套</li></ul>
+<h2>制作思路</h2>
+<p>一个效果拆成一个材质函数，每个函数只算一件事；母材质只负责把函数调用拼到对应输出口；具体数值和贴图放在材质实例上。粒子单独走 Niagara 一条线，不混进材质函数里。</p>
+<p>这样拆是为了：改一个效果不碰别的效果，换宝石只改实例参数，材质图一眼看得出每块管什么。</p>
+<h2>材质部分</h2>
+<h3>材质函数</h3>
+<table><thead><tr><th>函数</th><th>作用</th></tr></thead><tbody><tr><td><code>MF_GemBaseColor</code></td><td>基础色：贴图或纯色（静态开关 <code>Gem_UseBaseColorTex</code>，纯色默认白）</td></tr><tr><td><code>MF_GemNormal</code></td><td>法线：法线贴图 + UV 平铺 <code>Normal UV Tiling</code></td></tr><tr><td><code>MF_GemEmissiveBase</code></td><td>自发光基础：反射向量采样闪光图 × 强度</td></tr><tr><td><code>MF_GemEmissiveColor</code></td><td>自发光颜色</td></tr><tr><td><code>MF_GemRimBase</code></td><td>边缘光基础：贴图法线喂菲涅尔，边缘不规则</td></tr><tr><td><code>MF_GemRimColor</code></td><td>边缘光颜色 × 强度</td></tr><tr><td><code>MF_GemRimFlow</code></td><td>边缘光流动：Panner + 噪声 → 流动遮罩</td></tr><tr><td><code>MF_GemDispersion</code></td><td>色散：色散图 × 强度 + 基础色 → Saturate</td></tr><tr><td><code>MF_GemDispersionFlow</code></td><td>色散流动：独立速度参数 → Panner → 给色散的 UV</td></tr></tbody></table>
+<p>参数名统一带 <code>Gem_</code> 前缀，并设 <code>Group = 函数名</code>，实例面板里按组折叠。</p>
+<h3>母材质 <code>M_Gemstone</code></h3>
+<ul><li>Base Color：<code>MF_GemBaseColor</code> → <code>MF_GemDispersion</code>（UV 来自 <code>MF_GemDispersionFlow</code>）→ Base Color</li><li>Normal：<code>MF_GemNormal</code></li><li>Emissive：<code>(自发光基础 × 自发光颜色) + (边缘光基础 × 流动) × 边缘光颜色</code></li></ul>
+<h3>材质实例</h3>
+<p><code>M_Gemstone</code> → <code>MI_Gemstone_Template</code>（通用默认值，不挂模型）→ <code>MI_Gemstone_EmeraldEgg</code>（挂具体宝石模型）。</p>
+<h2>粒子部分</h2>
+<ul><li>粒子系统：<code>NS_Gemstone_Sparkle</code>（静态网格版）和 <code>NS_Gemstone_Sparkle_Skeletal</code>（骨骼网格版），以 <code>HangingParticulates</code> 发射器为模板</li><li>粒子材质：<code>M_JewelSparkleSprite</code>，Additive、无光照、双面；Emissive 走粒子颜色，Opacity 走粒子 alpha × 四角星贴图</li><li>贴图：<code>T_Gemstone_Sparkle</code>（黑底白四角星，sRGB 关），资产统一放在 <code>FX_Assets/FX_Sparkle/</code></li><li>定位：<code>Static Mesh Location</code> / <code>Skeletal Mesh Location</code>，放在「粒子更新」段，每帧重采样模型表面，粒子跟着模型运动走</li><li>可调参数：用户参数 <code>SparkleColor</code>（绑定到 <code>Initialize Particle.Color</code>）、尺寸、寿命、发射率、缩放曲线</li></ul>
+<h2>关键做法和踩坑</h2>
+<h3>材质函数</h3>
+<ul><li>新效果新建函数，不去改已经跑通的函数——Python 读不到函数里的节点列表，改它只能整体重建，母材质里的引用会断</li><li>重建函数后要清空母材质再重新接一遍，否则旧调用节点会变成孤儿</li><li>判断接没接上，看输出口的输入节点，不看节点总数</li><li>资产在编辑器里开着时脚本改的是磁盘文件，关标签页选「否」，再重开才是最新版</li><li>母材质编译报错时会回退默认材质（看起来像白模），先看母材质右下角编译错误数</li></ul>
+<h3>Niagara 脚本操作</h3>
+<ul><li>一次脚本只做一件事：加模块、设参数、改颜色分开做，每步做完强制编译、保存，再关资产页重开</li><li>不复制成品系统再删改模块，变体从模板新建</li><li>删模块走插件的 <code>RemoveModuleFromStack</code> 整组清理，不然会留孤儿覆盖节点</li><li>发射器的「粒子生成」和「粒子更新」共用一张图，找模块要从本段输出节点沿参数映射链往上找</li><li>骨骼网格的 <code>Mesh Sampling Type</code> 要用 <code>NewEnumerator8</code>（Surface Vertices）</li><li>静态网格要开「允许 CPU 访问」，否则 CPU 发射器采不到网格</li></ul>
+<h3>作品集展示场景</h3>
+<ul><li>四个主体一排：基础材质蛋 / 宝石材质蛋 / 基础材质小白人 / 宝石材质小白人</li><li>展示优先于氛围：不做压暗的摄影棚布光，色散、自发光、粒子都会被压没</li><li>粒子尺寸是厘米数，机位拉远后要按距离重新调大</li></ul>
+<h2>资产位置</h2>
+<ul><li>定板工程：<code>F:/UE_Projects/Gemstone_Test06/</code></li><li>关卡：<code>/Game/Gemstone/.../LV_Gemstone_Test06</code></li><li>粒子资产：<code>/Game/Gemstone/FX_Assets/FX_Sparkle/</code></li><li>完整环节（01–27）和每环说明：<code>T_技术库/UE宝石材质/inner/</code></li></ul>
+</main>
+</body>
+</html>
