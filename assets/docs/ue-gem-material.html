@@ -63,9 +63,14 @@ tbody tr:nth-child(even){background:#faf9f6}
 <h3>11–13 边缘光</h3>
 <p>菲涅尔项在视线与表面夹角越大（越靠边缘）时越强，用它可以画出宝石边缘的亮边。<code>MF_GemRimBase</code> 把贴图法线喂给菲涅尔，法线带噪声，亮边就断断续续、不规则，更像切面的硬边高光；<code>MF_GemRimColor</code> 着色；<code>MF_GemRimFlow</code> 用 Panner 加噪声生成遮罩，让亮边沿表面流动。</p>
 <p>&gt; 注释：边缘光基础把法线贴图的法线从切线空间转到世界空间，和视线方向点乘，再用 1 减它得到边缘遮罩，套 SmoothStep(0.7→1.0) 卡出硬边；颜色是颜色乘强度（50）；流动是速度的 R、G 拼成二维推动 Panner，采样噪声图后用 SmoothStep(0.4→0.5) 拉成流动遮罩。母材质把两路发光加起来：(自发光基础 × 自发光颜色) + (边缘光基础 × 流动遮罩) × 边缘光颜色。</p>
+<p><img src="image/【UE】材质——宝石材质/rim_normal.png" alt="边缘光法线"></p>
+<p><img src="image/【UE】材质——宝石材质/rim_noise.png" alt="流动噪声图"></p>
+<p><img src="image/【UE】材质——宝石材质/step_11_13.png" alt="11–13 效果"></p>
 <h3>14–15 色散</h3>
 <p>真实宝石里白光进入高折射率介质会按波长分开，出现彩色光斑。<code>MF_GemDispersion</code> 用一张色散图乘强度叠到基础色上，Saturate 后接到 Base Color，模拟折射后的彩色分散；<code>MF_GemDispersionFlow</code> 给色散图一个单独速度的 UV 平移，让彩色跟着表面流动变化。</p>
 <p>&gt; 注释：色散是「基础色 + 色散图 × 强度(0.3)」再 Saturate 压回 0–1；色散的 UV 由色散流动提供——速度的 R、G 拼成二维推动 Panner，输出一份会动的 UV。</p>
+<p><img src="image/【UE】材质——宝石材质/dispersion.png" alt="色散图"></p>
+<p><img src="image/【UE】材质——宝石材质/step_14_15.png" alt="14–15 效果"></p>
 <h3>16–22 粒子：建系统和挂到宝石上</h3>
 <p>装 <code>NiagaraMCPBridge</code> 插件，让脚本能操作 Niagara。以 <code>HangingParticulates</code> 为模板建 <code>NS_Gemstone_Sparkle</code>；照默认精灵材质逻辑建 <code>M_JewelSparkleSprite</code>（Additive、无光照、双面），把不透明度里的圆形遮罩换成四角星贴图 <code>T_Gemstone_Sparkle</code>，颜色走粒子颜色；把材质挂到发射器的 Sprite 渲染器，调尺寸、寿命、发射率和缩放曲线，让粒子看得见、会闪；最后在宝石位置生成 Niagara Actor 并 attach 到宝石上。</p>
 <h3>23–25 粒子贴模型表面并跟随运动</h3>
