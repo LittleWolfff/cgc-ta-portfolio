@@ -6,6 +6,11 @@
 
   /* ---------- 作品数据 ---------- */
   var WORKS = [
+    {id:"gm1", type:"video", cat:"self",
+     title:"【UE】材质——宝石材质", tag:"材质 · 色散 · Niagara",
+     file:"https://cgc-portfolio-1466904848.cos.ap-guangzhou.myqcloud.com/works/gemstone/gemstone-showcase.mp4", poster:"https://cgc-portfolio-1466904848.cos.ap-guangzhou.myqcloud.com/works/gemstone/gemstone-showcase-poster.webp",
+     size:"约9.6MB · 1436x868 · 8秒",
+     desc:"背景：想系统学习 UE 的材质制作，从零做一套宝石材质，把折射色散、自发光、边缘光、粒子闪光这些效果拆成可复用的材质函数。\n流程：每个效果一个材质函数——基础色、法线、自发光（反射向量采样闪光图）、边缘光（菲涅尔加 Panner 流动）、色散（色散图加独立流动速度），再在母材质里平铺调用拼起来；粒子用 Niagara 以 HangingParticulates 为模板做四角星芒，贴到模型表面并跟随动画运动，静态网格和骨骼网格各做了一套。\n收获：了解了用材质函数拆解复杂材质、母材质集中拼装的做法，也走了一遍 Niagara 粒子从发射器、粒子材质到贴附模型的完整流程；中途给自己的 Niagara 插件补了模块参数读写和删除功能，踩了不少编辑器脚本的坑。"},
     {id:"g1", type:"video", cat:"self",
      title:"【Unity】草渲染——GPU草", tag:"几何着色器 · 曲面细分",
      file:"https://cgc-portfolio-1466904848.cos.ap-guangzhou.myqcloud.com/works/grass/unity-grass-render.mp4", poster:"",
@@ -151,6 +156,7 @@
     self: {
       title: "目录",
       items: [
+        "自练内容：【UE】材质——宝石材质",
         "自练内容：【Unity】草渲染——GPU草",
         "自练内容：【Unity】草渲染——面片草",
         "自练内容：【Unity】水渲染——卡通交互水",
