@@ -56,6 +56,7 @@ tbody tr:nth-child(even){background:#faf9f6}
 <p><img src="image/【UE】材质——宝石材质/1797485535189.png" alt="1797485535189"></p>
 <h3>09–10 自发光：闪光</h3>
 <p><code>MF_GemEmissiveBase</code> 拿反射向量采样闪光图再乘强度，反射方向一变采到的亮点就跳，模拟宝石切面上的闪光；<code>MF_GemEmissiveColor</code> 给这层闪光着色。</p>
+<p><img src="image/【UE】材质——宝石材质/specular.png" alt="闪光图"></p>
 <h3>11–13 边缘光</h3>
 <p>菲涅尔项在视线与表面夹角越大（越靠边缘）时越强，用它可以画出宝石边缘的亮边。<code>MF_GemRimBase</code> 把贴图法线喂给菲涅尔，法线带噪声，亮边就断断续续、不规则，更像切面的硬边高光；<code>MF_GemRimColor</code> 着色；<code>MF_GemRimFlow</code> 用 Panner 加噪声生成遮罩，让亮边沿表面流动。</p>
 <h3>14–15 色散</h3>
