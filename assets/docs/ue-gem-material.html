@@ -44,9 +44,9 @@ tbody tr:nth-child(even){background:#faf9f6}
 <h2>二、制作流程</h2>
 <p>真实宝石好看，是三种光学现象在起作用：表面反射带掠射边缘的高光、内部折射把光打散成彩色、切面之间不断反射出闪点。UE 的栅格管线做不了真折射和光追，下面每一步都是用一个材质函数或粒子系统去模拟其中一种观感。</p>
 <h3>01–05 准备：工程、模型和母材质</h3>
-<p>新建 UE 5.6 测试工程 <code>Gemstone_Test06</code>，建资产目录和测试关卡 <code>LV_Gemstone_Test06</code>；导入宝石模型（<code>SM_EmeraldEgg</code>）和主纹理；关卡里摆相机、建序列播放器。建母材质 <code>M_Gemstone</code> 和实例 <code>MI_Gemstone_Template</code> / <code>MI_Gemstone_EmeraldEgg</code>，后面的效果都往母材质里接。</p>
+<p>新建 UE 5.6 测试工程，在 <code>DefaultEngine.ini</code> 里开远程执行、开虚拟阴影，并把体积云默认关掉（<code>r.VolumetricCloud=0</code>，展示要纯蓝无云天空）；建资产目录和测试关卡；导入宝石模型（<code>SM_EmeraldEgg</code>）和主纹理，摆两颗蛋对照；关卡里摆相机、建序列播放器。建母材质 <code>M_Gemstone</code> 和实例 <code>MI_Gemstone_Template</code> / <code>MI_Gemstone_EmeraldEgg</code>，后面的效果都往母材质里接。</p>
 <h3>06 素材展示布置</h3>
-<p>把四个主体摆成一排（基础材质蛋 / 宝石材质蛋 / 基础材质小白人 / 宝石材质小白人），地板换纯灰，相机压低；同时从引擎模板导入官方小白人素材，后面的骨骼版环节直接用。先把场景搭好，后面每一步都在这个机位看效果。</p>
+<p>把四个主体摆成一排：基础材质蛋 / 宝石材质蛋 / 基础材质小白人 / 宝石材质小白人。地板换纯灰，相机压低，云层隐藏掉，只留纯蓝天空（同定稿观感）。官方小白人素材（网格和跑步动画）不在工程里时从引擎模板拷进来，后面的骨骼版环节直接用；宝石材质小白人先套 <code>MI_Gemstone_EmeraldEgg</code>——此时母材质还是空的，显示黑色，等 07–15 把材质函数接上，它会和宝石蛋一起变成宝石效果。先把场景搭好，后面每一步都在这个机位看效果。</p>
 <h3>07 基础色</h3>
 <p><code>MF_GemBaseColor</code>：贴图和纯色用静态开关切换，纯色默认白，让下游色散乘法保持中性。</p>
 <h3>08 法线</h3>
