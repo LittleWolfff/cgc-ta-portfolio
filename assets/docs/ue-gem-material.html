@@ -45,24 +45,26 @@ tbody tr:nth-child(even){background:#faf9f6}
 <p>真实宝石好看，是三种光学现象在起作用：表面反射带掠射边缘的高光、内部折射把光打散成彩色、切面之间不断反射出闪点。UE 的栅格管线做不了真折射和光追，下面每一步都是用一个材质函数或粒子系统去模拟其中一种观感。</p>
 <h3>01–05 准备：工程、模型和母材质</h3>
 <p>新建 UE 5.6 测试工程 <code>Gemstone_Test06</code>，建资产目录和测试关卡 <code>LV_Gemstone_Test06</code>；导入宝石模型（<code>SM_EmeraldEgg</code>）和主纹理；关卡里摆相机、建序列播放器。建母材质 <code>M_Gemstone</code> 和实例 <code>MI_Gemstone_Template</code> / <code>MI_Gemstone_EmeraldEgg</code>，后面的效果都往母材质里接。</p>
-<h3>06 基础色</h3>
+<h3>06 素材展示布置</h3>
+<p>把四个主体摆成一排（基础材质蛋 / 宝石材质蛋 / 基础材质小白人 / 宝石材质小白人），地板换纯灰，相机压低；同时从引擎模板导入官方小白人素材，后面的骨骼版环节直接用。先把场景搭好，后面每一步都在这个机位看效果。</p>
+<h3>07 基础色</h3>
 <p><code>MF_GemBaseColor</code>：贴图和纯色用静态开关切换，纯色默认白，让下游色散乘法保持中性。</p>
-<h3>07 法线</h3>
+<h3>08 法线</h3>
 <p><code>MF_GemNormal</code>：法线贴图加 UV 平铺，给表面加细碎起伏；它同时让后面的菲涅尔边缘变得不规则。</p>
-<h3>08–09 自发光：闪光</h3>
+<h3>09–10 自发光：闪光</h3>
 <p><code>MF_GemEmissiveBase</code> 拿反射向量采样闪光图再乘强度，反射方向一变采到的亮点就跳，模拟宝石切面上的闪光；<code>MF_GemEmissiveColor</code> 给这层闪光着色。</p>
-<h3>10–12 边缘光</h3>
+<h3>11–13 边缘光</h3>
 <p>菲涅尔项在视线与表面夹角越大（越靠边缘）时越强，用它可以画出宝石边缘的亮边。<code>MF_GemRimBase</code> 把贴图法线喂给菲涅尔，法线带噪声，亮边就断断续续、不规则，更像切面的硬边高光；<code>MF_GemRimColor</code> 着色；<code>MF_GemRimFlow</code> 用 Panner 加噪声生成遮罩，让亮边沿表面流动。</p>
-<h3>13–14 色散</h3>
+<h3>14–15 色散</h3>
 <p>真实宝石里白光进入高折射率介质会按波长分开，出现彩色光斑。<code>MF_GemDispersion</code> 用一张色散图乘强度叠到基础色上，Saturate 后接到 Base Color，模拟折射后的彩色分散；<code>MF_GemDispersionFlow</code> 给色散图一个单独速度的 UV 平移，让彩色跟着表面流动变化。</p>
-<h3>15–21 粒子：建系统和挂到宝石上</h3>
+<h3>16–22 粒子：建系统和挂到宝石上</h3>
 <p>装 <code>NiagaraMCPBridge</code> 插件，让脚本能操作 Niagara。以 <code>HangingParticulates</code> 为模板建 <code>NS_Gemstone_Sparkle</code>；照默认精灵材质逻辑建 <code>M_JewelSparkleSprite</code>（Additive、无光照、双面），把不透明度里的圆形遮罩换成四角星贴图 <code>T_Gemstone_Sparkle</code>，颜色走粒子颜色；把材质挂到发射器的 Sprite 渲染器，调尺寸、寿命、发射率和缩放曲线，让粒子看得见、会闪；最后在宝石位置生成 Niagara Actor 并 attach 到宝石上。</p>
-<h3>22–24 粒子贴模型表面并跟随运动</h3>
+<h3>23–25 粒子贴模型表面并跟随运动</h3>
 <p>定位从 <code>Shape Location</code> 换成 <code>Static Mesh Location</code>（按顶点采样模型表面），粒子沿模型表面分布。这个定位模块放在「粒子更新」段而不是「粒子生成」段：每帧重新采样表面，粒子才会跟着模型运动走。颜色绑成用户参数 <code>SparkleColor</code>，关卡里选中粒子 Actor 就能改。</p>
-<h3>25 骨骼版粒子系统</h3>
+<h3>26 骨骼版粒子系统</h3>
 <p>静态网格和骨骼网格的定位模块不通用，另建 <code>NS_Gemstone_Sparkle_Skeletal</code>（<code>Skeletal Mesh Location</code>，按 Surface Vertices 采样），材质和参数同静态版。</p>
-<h3>26–27 收尾和展示</h3>
-<p>核对挂载关系、相对变换和资产是否齐全并保存；最后把四个主体摆一排做作品集展示：基础材质蛋 / 宝石材质蛋 / 基础材质小白人 / 宝石材质小白人。</p>
+<h3>27 收尾</h3>
+<p>核对挂载关系、相对变换和资产是否齐全并保存。展示场景已经在 06 搭好。</p>
 <h2>附录：资产清单</h2>
 <ul><li><code>M_Gemstone</code>：母材质</li><li><code>MF_GemBaseColor</code> / <code>MF_GemNormal</code> / <code>MF_GemEmissiveBase</code> / <code>MF_GemEmissiveColor</code> / <code>MF_GemRimBase</code> / <code>MF_GemRimColor</code> / <code>MF_GemRimFlow</code> / <code>MF_GemDispersion</code> / <code>MF_GemDispersionFlow</code>：材质函数</li><li><code>MI_Gemstone_Template</code>：实例模板；<code>MI_Gemstone_EmeraldEgg</code>：实例示例</li><li><code>M_JewelSparkleSprite</code>：粒子材质</li><li><code>NS_Gemstone_Sparkle</code> / <code>NS_Gemstone_Sparkle_Skeletal</code>：静态 / 骨骼粒子系统</li><li><code>T_Gemstone_Sparkle</code>：四角星贴图</li></ul>
 </main>
