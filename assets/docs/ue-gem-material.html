@@ -39,32 +39,17 @@ tbody tr:nth-child(even){background:#faf9f6}
 <main>
 <h1>【UE】材质——宝石材质</h1>
 <p>在 UE 里给宝石做的一套材质：色散、自发光、边缘光与内部闪光，加贴模型表面的四角星粒子。</p>
-<h2>一、原理</h2>
-<p>真实宝石好看，是因为三种光学现象：表面反射带着掠射边缘的高光、内部折射把光打散成彩色、切面之间不停反射出闪点。UE 的栅格管线做不了真折射和光追，这套材质是用几个材质函数分别去模拟观感。</p>
-<h3>色散</h3>
-<p>真实宝石里白光进入高折射率介质会按波长分开，出现彩色光斑。这里用一张色散图乘强度叠到基础色上，模拟折射后看到的彩色分散；色散强度控制明显程度，色散流动给这张图一个独立的 UV 平移速度，让彩色跟着表面流动变化。</p>
-<h3>自发光闪光</h3>
-<p>宝石切面对光线的反光是闪的不是常亮的。自发光基础函数拿反射向量去采样一张闪光图，再乘强度：反射方向一变，采到的亮点就跳一下，读起来像光线在切面上闪。自发光颜色函数给这层闪光着色。</p>
-<h3>边缘光</h3>
-<p>菲涅尔项在视线与表面夹角越大（越靠模型边缘）时越强，用它可以画出宝石边缘的亮边。这里把法线贴图喂给菲涅尔，法线带噪声，边缘亮光就断断续续、不规则，更像宝石切面的硬边高光。边缘光流动则用 Panner 加噪声生成遮罩，让亮边沿表面移动。</p>
-<h3>法线</h3>
-<p>法线贴图加 UV 平铺给表面加细碎起伏，它同时影响光照和上面菲涅尔的边缘形状。</p>
-<h3>母材质拼装</h3>
-<ul><li>Base Color：基础色 → 色散（UV 来自色散流动）→ Base Color</li><li>Normal：法线 → Normal</li><li>Emissive：<code>(自发光基础 × 自发光颜色) + (边缘光基础 × 流动) × 边缘光颜色</code></li></ul>
-<p>一个效果一个材质函数、函数之间不互相调用：改一个效果不动别的，合并统一放在母材质里。函数里只留中性默认值，数值和贴图都在实例上改。</p>
-<h3>粒子</h3>
-<ul><li>粒子材质用 Additive、无光照、双面的精灵材质，颜色乘粒子颜色，不透明度是粒子 alpha 乘四角星贴图，所以光斑是四角星、叠加起来有发亮的感觉。</li><li>定位模块采样模型表面（静态网格按顶点采样、骨骼网格按 Surface Vertices 采样），放在「粒子更新」段每帧重采样，粒子就会贴着模型表面并跟着运动走。</li><li>静态网格和骨骼网格的定位模块不通用，所以出一套骨骼版粒子系统。</li></ul>
-<h2>二、用法</h2>
+<h2>一、用法</h2>
 <ul><li>材质：复制 <code>MI_Gemstone_Template</code> 为 <code>MI_Gemstone_&lt;宝石名&gt;</code>，按分组改贴图和数值，赋给宝石模型。</li><li>粒子：把 <code>NS_Gemstone_Sparkle</code>（静态网格）或 <code>NS_Gemstone_Sparkle_Skeletal</code>（骨骼网格）的 Niagara Actor 挂到宝石下面；选中粒子 Actor 改 <code>SparkleColor</code> 调颜色。</li></ul>
-<h2>三、制作流程</h2>
-<p>按环节 01–27 一步步做的：</p>
+<h2>二、制作流程</h2>
+<p>真实宝石好看，是三种光学现象在起作用：表面反射带掠射边缘的高光、内部折射把光打散成彩色、切面之间不断反射出闪点。UE 的栅格管线做不了真折射和光追，下面每一步都是用一个材质函数去模拟其中一种观感。按环节 01–27 一步步做：</p>
 <h3>准备（01–04）</h3>
 <ul><li>01 新建测试工程</li><li>02 建资产文件夹和测试地图 <code>LV_Gemstone_Test06</code></li><li>03 导入宝石模型和主纹理</li><li>04 建关卡 Sequencer 播放器</li></ul>
 <h3>材质（05–14）</h3>
 <p>每步都是：建材质函数 → 在母材质里接到输出口 → 实例上设贴图和数值。</p>
-<ul><li>05 建空白母材质 <code>M_Gemstone</code> 和材质实例</li><li>06 基础色：贴图或纯色</li><li>07 法线：贴图法线模拟表面凹凸</li><li>08 自发光基础：反射向量采样闪光图，模拟宝石闪光</li><li>09 自发光颜色：给自发光上色</li><li>10 边缘光基础：法线喂菲涅尔，模拟不规则边缘光</li><li>11 边缘光颜色：给边缘光上色</li><li>12 边缘光流动：Panner 加噪声让边缘光流动</li><li>13 色散：色散图叠加基础色，模拟折射</li><li>14 色散流动：给色散单独的流动速度</li></ul>
+<ul><li>05 建空白母材质 <code>M_Gemstone</code> 和材质实例</li><li>06 基础色：贴图或纯色；纯色默认白，让下游色散乘法保持中性</li><li>07 法线：法线贴图加 UV 平铺，让表面有细碎起伏，也让后面的菲涅尔边缘不规则</li><li>08 自发光基础：反射向量采样闪光图乘强度；反射方向一变亮点就跳，模拟切面上的闪光</li><li>09 自发光颜色：给自发光着色</li><li>10 边缘光基础：贴图法线喂菲涅尔，边缘越斜越亮；法线带噪声所以亮边断断续续，像宝石切面的硬边高光</li><li>11 边缘光颜色：给边缘光着色</li><li>12 边缘光流动：Panner 加噪声生成遮罩，让亮边沿表面流动</li><li>13 色散：色散图乘强度叠加基础色；在不透明表面模拟折射后的彩色分散</li><li>14 色散流动：给色散图单独的 UV 流动速度</li></ul>
 <h3>粒子（15–25）</h3>
-<ul><li>15 连接 Niagara 插件</li><li>16 以 <code>HangingParticulates</code> 为模板建 <code>NS_Gemstone_Sparkle</code></li><li>17 建粒子材质 <code>M_JewelSparkleSprite</code></li><li>18 粒子材质换四角星贴图</li><li>19 粒子材质挂到发射器 Sprite 渲染器</li><li>20 调尺寸、寿命、发射率和缩放曲线，让粒子看得见、会闪</li><li>21 粒子系统挂到宝石下面</li><li>22 定位从 <code>Shape Location</code> 换成贴模型表面（<code>Static Mesh Location</code> / <code>Skeletal Mesh Location</code>）</li><li>23 颜色绑成用户参数 <code>SparkleColor</code></li><li>24 定位模块挪到「粒子更新」段，粒子跟着模型运动走</li><li>25 另建骨骼版粒子系统 <code>NS_Gemstone_Sparkle_Skeletal</code></li></ul>
+<ul><li>15 连接 Niagara 插件</li><li>16 以 <code>HangingParticulates</code> 为模板建 <code>NS_Gemstone_Sparkle</code></li><li>17 建粒子材质 <code>M_JewelSparkleSprite</code>：Additive、无光照、双面，颜色乘粒子颜色</li><li>18 粒子材质换四角星贴图：不透明度是粒子 alpha 乘四角星贴图，光斑变成四角星</li><li>19 粒子材质挂到发射器 Sprite 渲染器</li><li>20 调尺寸、寿命、发射率和缩放曲线，让粒子看得见、会闪</li><li>21 粒子系统挂到宝石下面</li><li>22 定位从 <code>Shape Location</code> 换成贴模型表面（<code>Static Mesh Location</code> 按顶点采样 / <code>Skeletal Mesh Location</code> 按 Surface Vertices 采样）</li><li>23 颜色绑成用户参数 <code>SparkleColor</code></li><li>24 定位模块挪到「粒子更新」段：每帧重采样表面，粒子才跟着模型运动走</li><li>25 另建骨骼版粒子系统 <code>NS_Gemstone_Sparkle_Skeletal</code>：静态网格的定位模块不能用在骨骼网格上</li></ul>
 <h3>收尾（26–27）</h3>
 <ul><li>26 核对挂载关系、资产齐全并保存</li><li>27 四个主体摆一排做作品集展示：基础材质蛋 / 宝石材质蛋 / 基础材质小白人 / 宝石材质小白人</li></ul>
 <h2>附录：资产清单</h2>
